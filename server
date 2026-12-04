@@ -1,0 +1,75 @@
+import express from 'express';
+import { createPublicClient, http } from 'viem';
+import { base } from 'viem/chains';
+
+const app = express();
+app.use(express.json());
+
+const client = createPublicClient({ 
+  chain: base, 
+  transport: http() 
+});
+
+// Simple nonce store (use Redis/DB in production)
+const usedNonces = new Set<string>();
+
+app.get('/typed-data/prepare', (req, res) => {
+  const { userAddress, action, resource } = req.query;
+  
+  const nonce = Math.floor(Math.random() * 1000000);
+  const expiry = Math.floor(Date.now() / 1000) + 3600; // 1 hour
+  
+  const typedData = {
+    // YOUR TYPED DATA HERE
+  }
+  
+  res.json(typedData);
+});
+
+app.post('/typed-data/verify', async (req, res) => {
+  const { typedData, signature, address } = req.body;
+  
+  try {
+    // 1. Check nonce hasn't been reused
+    const nonceKey = `${address}-${typedData.message.nonce}`;
+    if (usedNonces.has(nonceKey)) {
+      return res.status(400).json({ error: 'Nonce already used' });
+    }
+    
+    // 2. Check expiry
+    const now = Math.floor(Date.now() / 1000);
+    if (typedData.message.expiry < now) {
+      return res.status(400).json({ error: 'Signature expired' });
+    }
+    
+    // 3. Verify signature
+    const valid = await client.verifyTypedData({
+      address,
+      domain: typedData.domain,
+      types: typedData.types,
+      primaryType: typedData.primaryType,
+      message: typedData.message,
+      signature
+    });
+    
+    if (!valid) {
+      return res.status(401).json({ error: 'Invalid signature' });
+    }
+    
+    // 4. Mark nonce as used
+    usedNonces.add(nonceKey);
+    
+    // 5. Process the verified action
+    res.json({ 
+      valid: true,
+      message: 'Typed data verified successfully',
+      action: typedData.message.action,
+      resource: typedData.message.resource
+    });
+  } catch (error) {
+    console.error('Verification error:', error);
+    res.status(500).json({ error: 'Verification failed' });
+  }
+});
+
+app.listen(3001, () => console.log('Typed data server listening on :3001'));
