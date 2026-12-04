@@ -73,3 +73,9 @@ app.post('/typed-data/verify', async (req, res) => {
 });
 
 app.listen(3001, () => console.log('Typed data server listening on :3001'));
+const domain = {
+  name: 'Your App Name',           // Unique app identifier
+  version: '1',                    // Version your types
+  chainId: 8453,                   // Network-specific
+  verifyingContract: contractAddr   // Contract that will verify
+};
