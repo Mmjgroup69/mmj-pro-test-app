@@ -1,3 +1,0 @@
-git clone https://github.com/mmjgroup/.git
-cd REPOSITORY
-git switch -c feature/my-change
