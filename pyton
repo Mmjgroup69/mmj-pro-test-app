@@ -1,0 +1,17 @@
+buy_price = 0.01
+shares = 1000
+trade_value = buy_price * shares
+brokerage = max(0.00, trade_value * 0.0008)
+clearing_fee = trade_value * 0.0003
+stamp_duty = 1.00
+total_buy_cost = trade_value + brokerage + clearing_fee + stamp_duty
+
+sell_price = 10.10
+sell_value = sell_price * shares
+sell_brokerage = max(0.00, sell_value * 0.0008)
+sell_clearing_fee = sell_value * 0.0003
+sell_stamp_duty = 0.00
+total_sell_proceeds = sell_value - sell_brokerage - sell_clearing_fee - sell_stamp_duty
+
+net_profit = total_sell_proceeds - total_buy_cost
+print(f"Buy cost: {total_buy_cost:.2f}, Sell proceeds: {total_sell_proceeds:.2f}, Net profit: {net_profit:.2f}")
