@@ -1,3 +1,3 @@
-git clone https://github.com/mmjgroup pro test app/REPOSITORY.git
+git clone https://github.com/mmjgroup69 pro test app/REPOSITORY.git
 cd REPOSITORY
 git switch -c feature/my-change
